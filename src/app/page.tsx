@@ -6,6 +6,8 @@ import { Header } from "@/components/Header";
 import { Table } from "@/components/Table";
 import { ITransaction, TotalCard } from "@/types/transaction";
 import { useMemo, useState } from "react";
+import { Modal } from "@/components/Modal";
+import { set } from "react-hook-form";
 
 const transactions:ITransaction[] = [
   {
@@ -45,9 +47,26 @@ const transactions:ITransaction[] = [
 export default function Home() {
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [transactionData, setTransactionData] = useState(transactions);
+  const [transactionToEdit, setTransactionToEdit] = useState<ITransaction>();
 
-  const handleAddTransaction = (transaction: ITransaction) => {
+  const handleActionTransactionCreate = (transaction: ITransaction) => {
+    console.log(transaction);
+    if(transactionToEdit) {
+      setTransactionData((prevState) => prevState.map(item => item.id === transaction.id ? transaction : item));
+      setTransactionToEdit(undefined);
+      return;
+    }
     setTransactionData( (prevState)=> [...prevState, transaction]);
+    setTransactionToEdit(undefined);
+  }
+
+  const handleDeleteTransaction = (id: string) => {
+    setTransactionData( (prevState) => prevState.filter(transaction => transaction.id !== id));
+  }
+
+  const handleUpdateTransaction = (transaction: ITransaction) => {
+    setTransactionToEdit(transaction);
+    setIsFormModalOpen(true);
   }
 
   const calculaTotal = useMemo(() => {
@@ -65,17 +84,24 @@ export default function Home() {
     return totals;
   }, [transactionData]);
   
+
   return (
     <div className="h-full min-h-screen">
       <Header handleOpenFormModal={() => setIsFormModalOpen(true)}/>
       <BodyContainer>
          <CardContainer totalValues={calculaTotal} />
-         <Table data={transactionData} />
+         <Table onDeleteTransaction={handleDeleteTransaction} data={transactionData} 
+         onUpdateTransaction={handleUpdateTransaction} />
       </BodyContainer>
       {isFormModalOpen && <FormModal 
-          closeModal={() => setIsFormModalOpen(false)} 
+          closeModal={() => {setIsFormModalOpen(false)
+                            setTransactionToEdit(undefined)}
+          } 
           title="Criar Transação" 
-          addTransaction={handleAddTransaction} />}
+          addTransaction={handleActionTransactionCreate} 
+          transaction={transactionToEdit}
+          />
+        }
     </div>
   );
 }

@@ -1,11 +1,36 @@
 import { ITransaction } from "@/types/transaction"
 import { formatDate, formatPrice } from "@/utils"
+import { Modal } from "../Modal"
+import { useState } from "react"
+import { FaEdit, FaTrash } from "react-icons/fa";
 
 export type TableProps = {
-    data: ITransaction[]
+    data: ITransaction[],
+    onDeleteTransaction: (id: string) => void;
+    onUpdateTransaction: (transaction: ITransaction) => void;
 }
-export const Table = ({ data }: TableProps) => {
+
+export const Table = ({ data, onDeleteTransaction, onUpdateTransaction }: TableProps) => {
+    const [openModalDeleteTransaction, setOpenModalDeleteTransaction] = useState<boolean>(false);
+
+    const [selectedTransactionId, setSelectedTransactionId] = useState<string | null>(null);
+
+    const handleDeleteTransaction = (id: string) => {
+        onDeleteTransaction(id);
+        setOpenModalDeleteTransaction(false);
+    }
+
+    const handleUpdateTransaction = (transaction: ITransaction) => {
+        onUpdateTransaction(transaction);
+    }
+
     return <>
+        <Modal 
+             isOpen={openModalDeleteTransaction} 
+             onClose={() => setOpenModalDeleteTransaction(false)} 
+             deleteTransaction={handleDeleteTransaction} 
+             transaction={data.find(transaction => transaction.id === selectedTransactionId) || null} 
+           />
         <table className="w-full mt-16 border-separate border-spacing-y-2">
             <thead>
                 <tr>
@@ -13,6 +38,7 @@ export const Table = ({ data }: TableProps) => {
                    <th className="px-4 text-left text-table-header text-base font-medium">Preço</th> 
                    <th className="px-4 text-left text-table-header text-base font-medium">Categoria</th> 
                    <th className="px-4 text-left text-table-header text-base font-medium">Data</th> 
+                   <th className="px-8 text-left text-table-header text-base font-medium">Ações</th>
                 </tr>
             </thead> 
             <tbody>
@@ -22,6 +48,24 @@ export const Table = ({ data }: TableProps) => {
                    <td className={`px-4 py-4 whitespace-nowrap ${transaction.type === "INCOME"? "text-income": "text-outcome"} bg-white text-right`}>{formatPrice(transaction.price)} </td> 
                    <td className="px-4 py-4 whitespace-nowrap text-title bg-white">{transaction.category} </td>
                    <td className="px-4 py-4 whitespace-nowrap text-title bg-white rounded-r-lg">{formatDate(transaction.data)} </td>
+                   <td className="px-4 py-4 whitespace-nowrap text-title bg-white rounded-r-lg">
+                        <button
+                            onClick={() => handleUpdateTransaction(transaction)}
+                            className="text-blue-500 hover:text-blue-700 text-lg"
+                        >
+                            <FaEdit />
+                        </button>
+
+                        <button
+                            onClick={() => {
+                            setOpenModalDeleteTransaction(true);
+                            setSelectedTransactionId(transaction.id);
+                            }}
+                            className="text-red-500 hover:text-red-700 ml-3 text-lg"
+                        >
+                            <FaTrash />
+                        </button>
+                        </td>
                 </tr>
                ))} 
             </tbody>

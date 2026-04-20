@@ -10,9 +10,10 @@ export type FormModalProps = {
    title: string;
    closeModal: () => void;
    addTransaction: (transaction: ITransaction) => void;
+   transaction?: ITransaction;
 }
 
-export const FormModal = ({ title, closeModal, addTransaction }: FormModalProps) => {
+export const FormModal = ({ title, closeModal, addTransaction, transaction }: FormModalProps) => {
   
   const {
     handleSubmit,
@@ -22,7 +23,7 @@ export const FormModal = ({ title, closeModal, addTransaction }: FormModalProps)
     watch
   } = useForm<TransactionFormData>({
     resolver: yupResolver(transactionSchema),
-    defaultValues
+    defaultValues: transaction || defaultValues
   })  
   const handleTypeChange = (type: TransactionType) => {
     setValue("type", type);
@@ -101,7 +102,7 @@ export const FormModal = ({ title, closeModal, addTransaction }: FormModalProps)
                            type="submit"
                            className="mt-6 mb-16 w-full justify-center rounded-md bg-income text-white px-3 py-5 text-normal font-semibold shadow-sm hover:opacity-80"
                         >
-                           Confirmar     
+                         {transaction ? "Atualizar" : "Confirmar"} 
                         </button> 
                     </form>
 
